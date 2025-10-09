@@ -2,7 +2,10 @@ import React from 'react'
 
 const Edu = () => {
   return (
-    <div>Edu</div>
+    <div>
+      <div className='red-line'></div>
+      <div></div>
+    </div>
   )
 }
 
