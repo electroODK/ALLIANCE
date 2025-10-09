@@ -10,16 +10,24 @@ import Sport from "./pages/sportpage";
 const App = () => {
   const sections = useRef([]);
   const [current, setCurrent] = useState(0);
-  const isAnimating = useRef(false); // флаг анимации
+  const isAnimating = useRef(false);
+
+  // Слайды с локальным управлением (например, Edu)
+  const localControlledSlides = [3];
 
   useEffect(() => {
-    // скрываем все
+    // Скрываем все, показываем старт
     gsap.set(sections.current, { x: "100%", opacity: 0 });
-    // показываем первый
     gsap.set(sections.current[0], { x: "0%", opacity: 1 });
 
-    // запускаем анимацию первого слайда (если есть)
-    runSlideAnimation(0);
+    // После старта — моментальный переход к Home без анимации
+    const timer = setTimeout(() => {
+      gsap.set(sections.current[0], { x: "100%", opacity: 0 });
+      gsap.set(sections.current[1], { x: "0%", opacity: 1 });
+      setCurrent(1);
+    }, 2500); // время показа стартового экрана
+
+    return () => clearTimeout(timer);
   }, []);
 
   const runSlideAnimation = (index) => {
@@ -27,19 +35,28 @@ const App = () => {
     if (!el) return Promise.resolve();
 
     return new Promise((resolve) => {
-      // пример локальной анимации (можно вызывать из компонента)
+      // ❌ Не анимируем Home (index = 1)
+      if (index === 1) {
+        resolve();
+        return;
+      }
+
+      const items = el.querySelectorAll(".fade-up");
+      if (!items.length) return resolve();
+
       const tl = gsap.timeline({ onComplete: resolve });
       tl.fromTo(
-        el.querySelectorAll(".fade-up"),
+        items,
         { y: 80, opacity: 0 },
-        { y: 0, opacity: 1, stagger: 0.3, duration: 0.8, ease: "power3.out" }
+        { y: 0, opacity: 1, stagger: 0.25, duration: 0.8, ease: "power3.out" }
       );
-      // можно добавить дополнительные анимации под конкретный слайд
     });
   };
 
-  const changeSlide = async (direction = "next") => {
-    if (isAnimating.current) return; // если анимация идёт — не листаем
+  const changeSlide = async (direction = "next", options = { bypassLocal: false }) => {
+    if (isAnimating.current) return;
+    if (!options.bypassLocal && localControlledSlides.includes(current)) return;
+
     isAnimating.current = true;
 
     let nextIndex = direction === "next" ? current + 1 : current - 1;
@@ -55,7 +72,7 @@ const App = () => {
     const tl = gsap.timeline({
       onComplete: async () => {
         setCurrent(nextIndex);
-        await runSlideAnimation(nextIndex); // дождёмся анимации на новом слайде
+        await runSlideAnimation(nextIndex); // не запустится для Home
         isAnimating.current = false;
       },
     });
@@ -75,6 +92,7 @@ const App = () => {
       });
   };
 
+  // глобальные клики и стрелки
   useEffect(() => {
     const handleClick = () => changeSlide("next");
     const handleKeyDown = (e) => {
@@ -91,28 +109,39 @@ const App = () => {
     };
   }, [current]);
 
+  // Callback от Edu
+  const handleSectionComplete = () => {
+    changeSlide("next", { bypassLocal: true });
+  };
+
   return (
     <main className="app-container">
+      {/* 0 — Start */}
       <div ref={(el) => (sections.current[0] = el)} className="slide-wrapper">
         <Start />
       </div>
 
+      {/* 1 — Home (без анимации) */}
       <div ref={(el) => (sections.current[1] = el)} className="slide-wrapper">
         <Home />
       </div>
 
+      {/* 2 — President */}
       <div ref={(el) => (sections.current[2] = el)} className="slide-wrapper">
         <President />
       </div>
 
+      {/* 3 — Edu */}
       <div ref={(el) => (sections.current[3] = el)} className="slide-wrapper">
-        <Edu />
+        <Edu onSectionComplete={handleSectionComplete} />
       </div>
 
+      {/* 4 — Sleo */}
       <div ref={(el) => (sections.current[4] = el)} className="slide-wrapper">
         <Sleo />
       </div>
 
+      {/* 5 — Sport */}
       <div ref={(el) => (sections.current[5] = el)} className="slide-wrapper">
         <Sport />
       </div>

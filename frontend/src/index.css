@@ -409,3 +409,104 @@ img {
     opacity: 1;
   }
 }
+
+/* EDU SECTION */
+.edu-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  width: 100%;
+  background: #000;
+  color: #fff;
+  overflow: hidden;
+  gap: 80px;
+  cursor: pointer;
+}
+
+.left-col {
+  position: relative;
+  width: 200px;
+  height: 80%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.red-line {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 100%;
+  background: #c72a09;
+  box-shadow: 0 0 25px #c72a09;
+  border-radius: 5px;
+}
+
+.flow-element {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: #c72a09;
+  box-shadow: 0 0 30px #c72a09, 0 0 60px #c72a09aa;
+  top: 0;
+}
+
+.info-col {
+  flex: 1;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  height: 100%;
+}
+
+.info-box {
+  width: 80%;
+  max-width: 800px;
+  min-height: 400px;
+  padding: 40px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  backdrop-filter: blur(10px);
+  transform-origin: center;
+  transition: transform 0.3s ease;
+}
+
+.member-name {
+  font-size: 48px;
+  color: #c72a09;
+  margin-bottom: 10px;
+}
+
+.member-role {
+  font-size: 20px;
+  color: #ffbdbd;
+  margin-bottom: 20px;
+}
+
+.member-about {
+  font-size: 18px;
+  color: #ddd;
+  line-height: 1.6;
+}
+
+/* плавное появление карточки при загрузке */
+.edu-section .info-box {
+  animation: fadeIn 1s ease-out forwards;
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
